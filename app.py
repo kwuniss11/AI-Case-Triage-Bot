@@ -2,50 +2,55 @@ import streamlit as st
 import pandas as pd
 from textblob import TextBlob
 
-st.set_page_config(page_title="Case Triage Bot", page_icon="🚀")
-
 st.title("🚀 Case Triage Dashboard")
 st.write("Oracle NetSuite Escalation Management")
 
-# 1. File Upload
-uploaded_file = st.file_uploader("Upload your daily Case CSV", type="csv")
+# 1. File Upload (Optional Input)
+uploaded_file = st.file_uploader("Upload your daily Case CSV (Optional)", type="csv")
 
-# 2. Logic Layer: Real NLP Sentiment Analysis
-def get_sentiment_boost(text):
+# 2. Logic Layer: Real AI Sentiment Analysis using TextBlob
+def simulate_ai_analysis(text):
     """Calculates sentiment polarity and returns a weighted priority boost."""
-    # TextBlob returns a polarity from -1.0 (angry) to +1.0 (happy)
-    polarity = TextBlob(str(text)).sentiment.polarity
-    
-    # We only care about negative sentiment (frustrated customers)
+    text_str = str(text)
+    polarity = TextBlob(text_str).sentiment.polarity
     if polarity < 0:
-        # We turn the negative polarity into a positive point boost
-        # e.g., -0.5 polarity becomes a 10 point boost (0.5 * 20)
-        return round(abs(polarity) * 20, 2)
-    return 0.0
+        boost = abs(polarity) * 20
+    else:
+        boost = 0
+    return round(boost, 2)
 
+# 3. Data Loading Handler (The Recruiter-Friendly Upgrade!)
 if uploaded_file is not None:
+    # If the recruiter uploads a file, use it
     df = pd.read_csv(uploaded_file)
-
-    # 3. Sidebar: Product Strategy (Customer Segmentation)
-    st.sidebar.header("Strategy Filters")
-    all_types = df['Customer_Type'].unique().tolist()
-    selected_types = st.sidebar.multiselect("Filter by Customer Segment", all_types, default=all_types)
-
-    # Filter the dataframe
-    filtered_df = df[df['Customer_Type'].isin(selected_types)].copy()
-
-    # 4. Apply Hybrid Scoring
-    filtered_df['AI_Sentiment_Boost'] = filtered_df['Customer_Message'].apply(get_sentiment_boost)
-    
-    # Rule-based (Aging/LMD) + AI-based (Sentiment)
-    filtered_df['Priority_Score'] = (filtered_df['Aging days'] * 2) + (filtered_df['LMD'] * 5) + filtered_df['AI_Sentiment_Boost']
-
-    # 5. Display Dashboard
-    st.subheader("High Priority Escalations (NLP Enabled)")
-    st.dataframe(filtered_df.sort_values(by='Priority_Score', ascending=False), use_container_width=True)
-
-    # 6. Visualizing (The "PM View")
-    st.subheader("Priority Distribution")
-    st.bar_chart(filtered_df[['Case_ID', 'Priority_Score']].set_index('Case_ID'))
+    st.success("Using your uploaded CSV file!")
 else:
-    st.info("Please upload a CSV file to get started. Tip: Ensure your CSV has 'Customer_Type', 'Case_ID', 'LMD', 'Aging days', and 'Customer_Message' columns.")
+    # Fallback: Create instant mock data so the dashboard is NEVER empty!
+    st.info("💡 Showing sample dashboard data. Upload your own CSV above to test custom cases!")
+    mock_data = {
+        'Case_ID': ['CASE-101', 'CASE-102', 'CASE-103', 'CASE-104'],
+        'Aging days': [12, 2, 45, 5],
+        'LMD': [3, 0, 7, 1],
+        'Customer_Message': [
+            "This error is completely breaking our production environment! Urgent help needed!",
+            "Just following up on a minor spelling mistake in our NetSuite layout.",
+            "System performance is terribly slow today. We are feeling frustrated.",
+            "Is there an update on our standard maintenance ticket?"
+        ]
+    }
+    df = pd.DataFrame(mock_data)
+
+# 4. Apply the TextBlob & Scoring Logic (Works on uploaded OR mock data!)
+df['AI_Sentiment_Boost'] = df['Customer_Message'].apply(simulate_ai_analysis)
+df['Priority_Score'] = (df['Aging days'] * 2) + (df['LMD'] * 5) + df['AI_Sentiment_Boost']
+
+# Sort data so high-priority items always sit at the top
+df_sorted = df.sort_values(by='Priority_Score', ascending=False)
+
+# 5. Display the "Dashboard"
+st.subheader("High Priority Escalations (NLP Enabled)")
+st.dataframe(df_sorted)
+
+# 6. Visualizing
+st.subheader("Priority Distribution Score")
+st.bar_chart(df_sorted[['Case_ID', 'Priority_Score']].set_index('Case_ID'))
