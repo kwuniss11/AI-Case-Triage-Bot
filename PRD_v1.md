@@ -1,8 +1,8 @@
 # Product Requirements Document: Gemini Case Triage Bot
 
 **Project Owner:** Kiara Jean Oca
-**Status:** In-Progress (Session 2)
-**Version:** 1.0
+**Status:** Finalized (MVP)
+**Version:** 1.1
 
 ## 1. Problem Statement
 The Oracle NetSuite Escalation Management team handles a high volume of cases daily. Manually identifying which cases need immediate attention based on "Aging Days" and "Last Modified Date" (LMD) is time-consuming and prone to human error. Critically, unstructured text in customer messages often contains indicators of urgency that are missed in simple rule-based sorting.
